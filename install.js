@@ -1,0 +1,23 @@
+/* صفحة تثبيت التطبيق وروابط أندرويد وآيفون */
+{
+const P=self.PG,{esc,L}=P,ua=navigator.userAgent,IOS=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1),AND=/Android/.test(ua),INAPP=/FBAN|FBAV|Instagram|Line\/|WhatsApp|Snapchat|; wv\)/.test(ua);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let ask=null;const url=k=>'https://is.gd/pointsguide#'+k;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;if(/^#(app|android|iphone)$/.test(location.hash))P.views[location.hash.slice(1)]()});
+addEventListener('appinstalled',()=>{ask=null;P.toast(L('تم تثبيت التطبيق','App installed'));const b=document.querySelector('#getapp');if(b)b.remove()});
+const steps=a=>`<ol class="steps">${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const share='<svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+const links=k=>`<div class="acts"><button class="btn" data-copy="${k}">${L('نسخ الرابط','Copy link')}</button>${navigator.share?`<button class="btn" data-share="${k}">${L('مشاركة الرابط','Share link')}</button>`:''}</div>`;
+const android=()=>`<section class="note plat" id="p-android"><h2>${L('أندرويد','Android')}</h2>${ask?`<button class="btn main" data-install>${L('تثبيت التطبيق الآن','Install the app now')}</button>`:steps([L('افتح الرابط في متصفح Chrome.','Open the link in Chrome.'),L('افتح القائمة ⋮ أعلى الشاشة.','Open the ⋮ menu at the top.'),L('اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».','Choose “Install app” or “Add to Home screen”.')])}<p class="mut linkbox" dir="ltr">${esc(url('android'))}</p>${links('android')}</section>`;
+const iphone=()=>`<section class="note plat" id="p-iphone"><h2>${L('آيفون وآيباد','iPhone and iPad')}</h2>${steps([L('افتح الرابط في متصفح Safari.','Open the link in Safari.'),L('اضغط زر المشاركة ','Tap the Share button ')+share+L('، وقد تجده داخل قائمة ••• في الإصدارات الحديثة.',', which may be inside the ••• menu on newer versions.'),L('اختر «إضافة إلى الشاشة الرئيسية»، ثم «إضافة».','Choose “Add to Home Screen”, then “Add”.')])}<p class="mut linkbox" dir="ltr">${esc(url('iphone'))}</p>${links('iphone')}</section>`;
+const draw=k=>{const m=document.querySelector('#main'),first=k==='iphone'||(k!=='android'&&IOS)?[iphone,android]:[android,iphone];
+  m.innerHTML=`<h1>${L('ثبّت التطبيق على جوالك من المتصفح','Install the app on your phone from the browser')}</h1><p class="mut">${standalone()?L('أنت تستخدم التطبيق المثبّت الآن.','You are using the installed app now.'):L('مجاني ودون متجر أو حساب. يفتح بأيقونة على شاشتك، ويعمل البحث دون إنترنت بعد أول فتح.','Free, with no store or account. It opens from an icon on your screen, and search works offline after the first visit.')}</p>${INAPP?`<div class="note w">${L('أنت داخل متصفح تطبيق آخر. انسخ الرابط وافتحه في Chrome أو Safari حتى يظهر خيار التثبيت.','You are inside another app’s browser. Copy the link and open it in Chrome or Safari to install.')}</div>`:''}${ask&&!AND?`<div class="acts"><button class="btn main" data-install>${L('تثبيت على هذا الجهاز','Install on this device')}</button></div>`:''}
+  <div class="plats">${first.map(f=>f()).join('')}</div><h2>${L('الخصوصية','Privacy')}</h2><p>${L('لا حسابات ولا إعلانات ولا تتبع من المنصة. ','No accounts, ads or tracking by the platform. ')}<a href="privacy/" class="lnk">${L('اقرأ سياسة الخصوصية','Read the privacy policy')}</a></p>`;
+  m.onclick=async e=>{if(!/^#(app|android|iphone)$/.test(location.hash))return;const b=e.target.closest('button');if(!b)return;
+    if(b.hasAttribute('data-install')&&ask){const a=ask;ask=null;a.prompt();await a.userChoice.catch(()=>{});draw(k)}
+    else if(b.dataset.copy){try{await navigator.clipboard.writeText(url(b.dataset.copy));P.toast(L('تم نسخ الرابط','Link copied'))}catch{P.toast(L('تعذّر النسخ','Could not copy'))}}
+    else if(b.dataset.share)navigator.share({title:'Points Guide AI',url:url(b.dataset.share)}).catch(()=>{})}};
+for(const k of['app','android','iphone'])P.view(k,()=>draw(k));
+/* شريط صغير في البحث لمن يفتح من الجوال ولم يثبّت بعد */
+const home=P.views.search;P.view('search',()=>{home();if((IOS||AND)&&!standalone()&&!P.ls.get('nobar',false)){const d=document.createElement('div');d.id='getapp';d.className='note bar2';d.innerHTML=`<a href="#${IOS?'iphone':'android'}" class="btn main">${L('ثبّت التطبيق','Install the app')}</a><button class="btn" aria-label="${L('إخفاء','Hide')}">✕</button>`;d.querySelector('button').onclick=()=>{P.ls.set('nobar',true);d.remove()};document.querySelector('.search').before(d)}});
+}
